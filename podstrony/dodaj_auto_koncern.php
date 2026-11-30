@@ -1,68 +1,26 @@
-<html>
-	<head>
-		<meta charset="utf-8"/>
-		<title>Samochody</title>
-		<link rel="stylesheet" href="../style/styl1.css">
-		<?php
-			$con = mysqli_connect('127.0.0.1','root','','auto');
-		?>
-	</head>
-	<body>
-		<section id="baner">
-			<h1>BAZA SAMOCHODÓW</h1>
-		</section>		
-		<section id="menu">
-			<div id="opcje">
-<!--Przycisk!-->
-				<button class="button-80"><a href="dodaj_auto_koncern.php">Dodaj koncern</a></button>
-				<button class="button-80"><a href="dodaj_auto_marka.php">Dodaj marke</a></button>
-				<button class="button-80"><a href="dodaj_auto_platforma.php">Dodaj platforme</a></button>
-				<button class="button-80"><a href="dodaj_auto_silnik.php">Dodaj silnik</a></button><br>
-				<button class="button-80"><a href="dodaj_auto_auto.php">Dodaj auto</a></button><br><br>
-				<button class="button-80"><a href="../index.php">Znajdź auto</a></button>
-			</div>
-			<BR><BR><BR><BR><BR><BR><BR><BR>
-		</section>
-		<section id="glowna">
-<!--Formularze!-->		
-					<form action="dodaj_auto_koncern.php" method="POST">
-						<div class="formularz">
-							Nazwa:<BR><input type="text" name="nazwa"/><br><BR>
-							Siedziba:<BR><input type="text" name="siedziba"/><BR><BR>
-							<input class="button-80" type="submit"/>
-						</div>
-					</form>
-					<?php
-						error_reporting(0);
-						$nazwa = $_POST["nazwa"];
-						$siedziba = $_POST["siedziba"];
-						if(empty($_POST["nazwa"]) && empty($_POST["siedziba"]))
-						{
-							echo "Koncern który chcesz dodać już jest? To kliknij \"DALEJ\"<BR>";
-							echo "<button class=\"button-80\"><a href=\"dodaj_auto_marka.php\">DALEJ</a></button><BR><BR>";
-						}
-						else
-						{
-							$zap2 = mysqli_query($con, "INSERT INTO `koncern` (`id_koncern`, `Nazwa`, `Siedziba`) VALUES (NULL, \"$nazwa\", \"$siedziba\");");
-						}
-						
-						echo "<table>";
-							$zap1 = mysqli_query($con, "SELECT * FROM `koncern`");
-							echo "<tr><th>Nazwa</th><th>Siedziba</th></tr>";
-							while($odp1 = mysqli_fetch_array($zap1))
-							{
-								echo "<tr>";
-									echo "<td>$odp1[1]</td>";
-									echo "<td>$odp1[2]</td>";
-								echo "</tr>";					
-							}
-						echo "</table>";
-					?>
-		</section>
-		<section id="stopka">
-		</section>
-		<?php
-			mysqli_close($con);
-		?>
-	</body>
-</html>
+<?php
+require __DIR__ . '/../includes/db.php';
+$err = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nazwa = trim($_POST['nazwa'] ?? ''); $siedziba = trim($_POST['siedziba'] ?? '');
+    if ($nazwa === '') $err = 'Podaj nazwę koncernu.';
+    elseif (exec_q($con, 'INSERT INTO koncern (Nazwa, Siedziba) VALUES (?, ?)', 'ss', [$nazwa, $siedziba])) { header('Location: dodaj_auto_koncern.php?ok=1'); exit; }
+    else $err = 'Nie udało się zapisać koncernu.';
+}
+$base = '../'; $active = 'koncern'; $title = 'Dodaj koncern'; $subtitle = 'Krok 1 z 5 — koncern jest właścicielem marek, platform i silników.';
+require __DIR__ . '/../includes/header.php';
+?>
+<?php if (isset($_GET['ok'])): ?><div class="alert ok">Koncern został dodany.</div><?php endif; ?>
+<?php if ($err): ?><div class="alert err"><?= h($err) ?></div><?php endif; ?>
+<form method="post" class="card">
+  <div class="grid">
+    <div class="field"><label for="nazwa">Nazwa</label><input id="nazwa" type="text" name="nazwa" required></div>
+    <div class="field"><label for="siedziba">Siedziba</label><input id="siedziba" type="text" name="siedziba"></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Dodaj koncern</button></div>
+</form>
+<div class="hint"><span>Koncern, który chcesz dodać, już istnieje?</span><a class="btn ghost" href="dodaj_auto_marka.php">Dalej →</a></div>
+<?php $rows = q($con, 'SELECT Nazwa, Siedziba FROM koncern ORDER BY Nazwa'); ?>
+<div class="section-title"><h2>Koncerny</h2><span class="badge"><?= count($rows) ?></span></div>
+<?= table(['Nazwa', 'Siedziba'], $rows) ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
