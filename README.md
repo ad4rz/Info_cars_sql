@@ -42,17 +42,6 @@ Dołączony zrzut (`baza/auto.sql`) zawiera dane startowe: 13 koncernów, 30 mar
 - MySQL lub MariaDB (zrzut wygenerowano na MariaDB 10.4)
 - Serwer WWW, np. [XAMPP](https://www.apachefriends.org/)
 
-## Instalacja
-
-1. Uruchom Apache i MySQL (np. w panelu XAMPP).
-2. W phpMyAdmin utwórz bazę `auto` i zaimportuj do niej plik `baza/auto.sql`.
-3. Skopiuj folder projektu do katalogu `htdocs`.
-4. Sprawdź dane połączenia w `includes/db.php`. Domyślnie: host `127.0.0.1`, użytkownik `root`, puste hasło, baza `auto`.
-5. Otwórz w przeglądarce `http://localhost/<nazwa-folderu>/index.php`.
-6. *(opcjonalnie)* Dodaj plik `logo.png` do głównego folderu, aby pokazać logo w nagłówku.
-
-> Konfiguracja z użytkownikiem `root` bez hasła jest przeznaczona wyłącznie do pracy lokalnej. Na serwerze publicznym utwórz dedykowanego użytkownika bazy z ograniczonymi uprawnieniami.
-
 ## Struktura projektu
 
 ```
